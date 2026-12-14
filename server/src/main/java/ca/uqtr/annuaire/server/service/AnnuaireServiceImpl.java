@@ -26,7 +26,14 @@ public class AnnuaireServiceImpl extends UnicastRemoteObject implements Annuaire
 
     public AnnuaireServiceImpl() throws RemoteException {
 
-        super();
+        this(0);
+    }
+
+    // port : port des appels RMI. Avec 1099 (celui du registre),
+    // un seul port est à ouvrir dans le pare-feu.
+    public AnnuaireServiceImpl(int port) throws RemoteException {
+
+        super(port);
 
         this.membreDAO = new MembreDAO();
 
@@ -41,23 +48,24 @@ public class AnnuaireServiceImpl extends UnicastRemoteObject implements Annuaire
 
     @Override
     public List<MembreDTO> listerParCategorie(Categorie categorie) throws RemoteException {
-            try {
+        try {
 
-                return membreDAO.listerParCategorie(categorie);
+            // Liste rouge : seuls le nom et le prénom quittent le serveur
+            return protegerConfidentialite(membreDAO.listerParCategorie(categorie));
 
-            } catch (SQLException e) {
+        } catch (SQLException e) {
 
-                throw new RemoteException(
-                        "Erreur lors de la consultation par catégorie."
-                );
-            }
+            throw new RemoteException(
+                    "Erreur lors de la consultation par catégorie."
+            );
+        }
     }
 
     @Override
     public List<MembreDTO> listerProfesseursParDomaine(String domaine) throws RemoteException {
         try {
 
-            return membreDAO.listerProfesseursParDomaine(domaine);
+            return protegerConfidentialite(membreDAO.listerProfesseursParDomaine(domaine));
 
         } catch (SQLException e) {
 
@@ -71,7 +79,7 @@ public class AnnuaireServiceImpl extends UnicastRemoteObject implements Annuaire
     public List<MembreDTO> rechercherMembre(String motCle) throws RemoteException {
         try {
 
-            return membreDAO.rechercherMembre(motCle);
+            return protegerConfidentialite(membreDAO.rechercherMembre(motCle));
 
         } catch (SQLException e) {
 
@@ -110,14 +118,14 @@ public class AnnuaireServiceImpl extends UnicastRemoteObject implements Annuaire
     @Override
     public boolean ajouterMembre(String token, Membre membre) throws RemoteException {
 
-            autorisationService.verifierAutorisation(token);
+        autorisationService.verifierAutorisation(token);
 
-            try {
-                return membreDAO.ajouterMembre(membre);
+        try {
+            return membreDAO.ajouterMembre(membre);
 
-            } catch (SQLException e) {
-                throw new RemoteException("Erreur lors de l'ajout.");
-            }
+        } catch (SQLException e) {
+            throw new RemoteException("Erreur lors de l'ajout.");
+        }
 
     }
 
@@ -177,8 +185,11 @@ public class AnnuaireServiceImpl extends UnicastRemoteObject implements Annuaire
 
             if (membre.isListeRouge()) {
 
+                // On garde l'identifiant (pas une donnée personnelle) :
+                // l'administrateur en a besoin pour retirer le membre
+                // de la liste rouge ou le supprimer
                 resultat.add(new MembreDTO(
-                        0,
+                        membre.getId(),
                         membre.getNom(),
                         membre.getPrenom(),
                         null,

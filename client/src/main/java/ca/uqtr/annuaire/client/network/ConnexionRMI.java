@@ -9,10 +9,10 @@ import java.rmi.registry.Registry;
 
 public class ConnexionRMI {
 
-    public static AnnuaireService connecter()
+    public static AnnuaireService connecter(String hote)
             throws RemoteException, NotBoundException {
 
-        Registry registry = LocateRegistry.getRegistry("172.18.1.12", 1099);
+        Registry registry = LocateRegistry.getRegistry(hote, 1099);
 
         return (AnnuaireService)
                 registry.lookup("AnnuaireService");

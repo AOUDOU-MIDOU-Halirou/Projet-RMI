@@ -11,11 +11,19 @@ import javax.swing.*;
 import java.util.List;
 
 public class Client {
+
+    // Utilisation :
+    //   java -jar client.jar                (serveur sur la même machine)
+    //   java -jar client.jar 192.168.1.20   (IP de la machine du serveur)
     public static void main(String[] args) {
+
+        String hote = (args.length > 0 && !args[0].isBlank())
+                ? args[0].trim()
+                : "localhost";
 
         try {
 
-            AnnuaireService service = ConnexionRMI.connecter();
+            AnnuaireService service = ConnexionRMI.connecter(hote);
 
             SwingUtilities.invokeLater(() -> {
 
@@ -30,10 +38,13 @@ public class Client {
 
             JOptionPane.showMessageDialog(
                     null,
-                    "Impossible de se connecter au serveur RMI.",
+                    "Impossible de se connecter au serveur RMI (" + hote + ":1099).\n"
+                            + "Vérifiez que le serveur est démarré et que l'adresse est correcte.",
                     "Erreur de connexion",
                     JOptionPane.ERROR_MESSAGE
             );
+
+            System.exit(1);
         }
     }
 }
