@@ -3,7 +3,7 @@ package ca.uqtr.annuaire.client.view;
 import javax.swing.*;
 import java.awt.*;
 
-public class ConnexionAdeminView {
+public class ConnexionAdminView {
 
     private final JTextField identifiant = new JTextField(15);
     private final JPasswordField motDePasse = new JPasswordField(15);
